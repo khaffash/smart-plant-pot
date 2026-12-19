@@ -4,6 +4,8 @@
 
 The diagram shows the connections, not the physical pin order. Build the circuit on the breadboard and test it on the bench before it goes into the tower.
 
+To see every part and wire at real size, open the [interactive 3D circuit](https://khaffash.github.io/smart-plant-pot/). Hover a part or a wire to see what it does, and click a part to trace its connections.
+
 ## Pin table
 
 | Module | Module pin | Connects to |

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Plant Pot · Interactive 3D model</title>
+<title>Smart Plant Pot · Circuit in 3D</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%AA%B4%3C/text%3E%3C/svg%3E">
-<meta name="description" content="Interactive 3D model of an open-source smart plant pot: ESP32 sensors, Bluetooth app, pump and a 3D-printed enclosure.">
+<meta name="description" content="Interactive 3D model of the smart plant pot's circuit: an ESP32, three sensors, a pump driver and the power wiring on one breadboard.">
 <style>
   :root {
     --bg0: #0b1117; --bg1: #16222c; --ink: #eef2f5; --muted: #93a3b1; --line: rgba(255,255,255,.10);
@@ -14,18 +14,29 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink);
     font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(1200px 800px at 65% 40%, var(--bg1), var(--bg0)); }
-  canvas { display: block; position: fixed; inset: 0; outline: none; }
-  body.capture { background: transparent; }
-  body.capture .ui { display: none !important; }
+    background: radial-gradient(1200px 800px at 60% 45%, var(--bg1), var(--bg0)); }
+  #view { position: fixed; inset: 0; touch-action: none; }
+  #view canvas { display: block; width: 100%; height: 100%; cursor: grab; outline: none; }
+  #view canvas.hot { cursor: pointer; }
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   .ui { position: fixed; z-index: 2; }
+  body.capture .ui { display: none !important; }
   .brand { top: 28px; left: 32px; max-width: 420px; pointer-events: none; }
   .brand .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent2); font-weight: 600; }
   .brand h1 { margin: 8px 0 6px; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
   .brand p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+  .brand .uni { margin-top: 12px; font-size: 13px; }
+  .tabs { pointer-events: auto; display: inline-flex; margin-bottom: 18px; padding: 3px; border-radius: 10px;
+    background: rgba(255,255,255,.06); border: 1px solid var(--line); }
+  .tabs a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 7px; }
+  .tabs a:hover { color: var(--ink); background: rgba(255,255,255,.06); }
+  .tabs a[aria-current="page"] { background: var(--accent); color: #fff; }
   .toolbar { left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center;
     padding: 8px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); flex-wrap: wrap; justify-content: center; }
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   .seg { display: flex; background: rgba(255,255,255,.06); border-radius: 10px; padding: 3px; }
   button { font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); background: transparent; border: 0;
     padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: background .15s, color .15s; }
@@ -33,296 +44,531 @@
   button.on { background: var(--accent); color: #fff; }
   .toggle { border: 1px solid var(--line); }
   .toggle.on { background: rgba(224,96,63,.18); color: #ffd9cc; border-color: rgba(224,96,63,.6); }
-  .panel { top: 24px; right: 24px; width: 300px; padding: 16px 16px 10px; border-radius: 14px; background: var(--glass);
-    border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-  .panel h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-  .part { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; padding: 8px 6px;
-    border-radius: 8px; cursor: pointer; }
-  .part:hover, .part.hl { background: rgba(255,255,255,.06); }
-  .part.off { opacity: .4; }
-  .sw { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
-  .part b { display: block; font-size: 14px; font-weight: 600; }
-  .part small { color: var(--muted); font-size: 12px; }
-  .part .t { color: var(--muted); font-size: 12px; text-align: right; white-space: nowrap; }
-  .totals { margin-top: 8px; padding: 10px 6px 4px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
-    color: var(--muted); font-size: 12.5px; }
-  .totals b { color: var(--ink); }
-  .hint { left: 32px; bottom: 30px; color: var(--muted); font-size: 12.5px; pointer-events: none; }
-  .gh { top: 28px; right: 340px; }
+  .lab { position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; font: 600 12.5px/1 Inter, system-ui, sans-serif;
+    color: #0b1117; background: rgba(238,242,245,.92); border-radius: 999px; padding: 6px 9px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .lab:hover { background: #fff; }
+  .lab.sel { background: var(--accent); color: #fff; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+  .hint { left: 32px; bottom: 30px; max-width: calc(50% - 200px); color: var(--muted); font-size: 12.5px; pointer-events: none; }
+  .gh { top: 28px; right: 24px; }
   .gh a { color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 10px;
     border: 1px solid var(--line); background: var(--glass); display: inline-flex; gap: 8px; align-items: center; }
   .gh a:hover { border-color: rgba(255,255,255,.3); }
   #tip { position: fixed; z-index: 3; pointer-events: none; padding: 8px 10px; border-radius: 8px; background: rgba(10,15,20,.92);
-    border: 1px solid var(--line); font-size: 12.5px; display: none; max-width: 260px; }
+    border: 1px solid var(--line); font-size: 12.5px; line-height: 1.45; display: none; max-width: 280px; }
   #tip b { display: block; font-size: 13.5px; margin-bottom: 2px; }
-  #loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; z-index: 4; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center;
+    color: var(--muted); font-size: 14px; z-index: 4; }
   @media (max-width: 900px) {
-    .panel, .gh, .hint { display: none; }
+    .gh, .hint { display: none; }
     .brand { top: 18px; left: 18px; right: 18px; }
     .brand h1 { font-size: 26px; }
-    .toolbar { bottom: 14px; width: calc(100% - 24px); }
+    .toolbar { bottom: 14px; }
+    .lab { font-size: 11px; padding: 4px 7px; }
   }
 </style>
 </head>
 <body>
-<div id="loading" class="ui">Loading model…</div>
+<div id="view"><div id="labels"></div></div>
+<div id="loading" class="ui">Loading the circuit…</div>
 
 <div class="ui brand">
-  <div class="eyebrow">Open source · ESP32 · 3D printed</div>
-  <h1>Smart Plant Pot</h1>
-  <p>An ESP32 reads soil, air and light and sends them to your phone; a pump waters the plant at the tap of a button. Six printed parts, no supports.</p>
-  <p style="margin-top:10px;font-size:13px">Istanbul Okan University · Department of Mechatronics Engineering</p>
+  <nav class="tabs" aria-label="3D models"><a href="index.html" aria-current="page">Circuit</a><a href="enclosure.html">Enclosure</a></nav>
+  <div class="eyebrow">Smart Plant Pot · Circuit</div>
+  <h1>The circuit in 3D</h1>
+  <p>An ESP32, three sensors and a pump driver on one breadboard, every part at real size. Hover a part or a wire to see what it does, and click a part to trace its connections.</p>
+  <div class="legend">
+    <span><i style="background:#e2294f"></i>3.3 V</span><span><i style="background:#d4a017"></i>5 V</span>
+    <span><i style="background:#f06a2b"></i>6 V</span><span><i style="background:#3d424e"></i>GND</span>
+  </div>
+  <p class="uni">Istanbul Okan University · Department of Mechatronics Engineering</p>
 </div>
 
 <div class="ui gh"><a href="https://github.com/khaffash/smart-plant-pot" target="_blank" rel="noopener">
   <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
   Source on GitHub</a></div>
 
-<div class="ui panel">
-  <h2>Printed parts</h2>
-  <div id="parts"></div>
-  <div class="totals"><span>Total</span><span><b>≈ 21 h</b> · <b>≈ 342 g</b> PLA</span></div>
-</div>
-
 <div class="ui toolbar">
-  <div class="seg"><button id="bAsm" class="on">Assembled</button><button id="bExp">Exploded</button></div>
-  <button id="bSec" class="toggle">Section</button>
-  <button id="bEl" class="toggle on">Electronics</button>
-  <button id="bPl" class="toggle on">Plant</button>
-  <button id="bRot" class="toggle on">Rotate</button>
+  <div class="seg" role="group" aria-label="Camera view">
+    <button data-view="iso" class="on" aria-pressed="true">3D</button><button data-view="top" aria-pressed="false">Top</button><button data-view="front" aria-pressed="false">Front</button>
+  </div>
+  <button id="bLbl" class="toggle on" aria-pressed="true">Labels</button>
 </div>
-<div class="ui hint">Drag to orbit · scroll to zoom · hover a part for details</div>
-<div id="tip"></div>
+<div class="ui hint" id="hint">Drag to orbit · scroll to zoom · click a part to trace its wires</div>
+<div id="tip" role="tooltip"></div>
 
 <script src="vendor/three.min.js"></script>
-<script src="vendor/STLLoader.js"></script>
 <script src="vendor/OrbitControls.js"></script>
 <script>
 "use strict";
-const q = new URLSearchParams(location.search);
-const CAPTURE = q.has('capture');
-if (CAPTURE) { document.body.classList.add('capture'); document.documentElement.style.background = 'transparent'; }
+{
+const $ = s => document.querySelector(s);
+const view = $('#view'), labelsEl = $('#labels'), tip = $('#tip'), hint = $('#hint'), T = window.THREE;
+const CAPTURE = new URLSearchParams(location.search).has('capture');
+if (CAPTURE) document.body.classList.add('capture');
+const HINT = hint.textContent;
 
-// ---------------------------------------------------------------- parts
+// ---------------------------------------------------------------- parts and wires
 const PARTS = {
-  body:      { name: 'Pot body',   info: 'Ø125 × 118 mm · drain reservoir · dovetail spine', time: '7 h 17 m', g: 129, color: '#d9472b' },
-  liner:     { name: 'Liner',      info: 'Removable soil pot · 15 drain holes',             time: '4 h 32 m', g: 77,  color: '#3a3f4b' },
-  tower:     { name: 'Tower',      info: '60 × 66 × 169 mm · holds the breadboard',         time: '5 h 21 m', g: 75,  color: '#d9472b' },
-  cover:     { name: 'Back cover', info: 'Slides in · DHT22 cage · USB-C socket',           time: '1 h 29 m', g: 24,  color: '#c23c22' },
-  hood:      { name: 'Hood',       info: 'Lifts off for USB · light-sensor window',         time: '2 h 25 m', g: 35,  color: '#ece7da' },
-  hose_clip: { name: 'Hose clip',  info: 'Clips on the rim · outlet points down',            time: '9 m',      g: 2,   color: '#ece7da' },
+  esp:      { l: 'ESP32',         n: 'ESP32 NodeMCU-32S',                   d: 'The controller. It reads the sensors, switches the pump from GPIO26 and talks to the app over Bluetooth. Powered at 5 V over micro-USB.' },
+  bb:       { l: 'Breadboard',    n: '830-point breadboard',                d: 'Holds the ESP32, the pump driver and the soil divider. Its rails share the ESP32’s single 3.3 V pin and the common ground.' },
+  drv:      { l: 'DRV8833',       n: 'DRV8833 motor driver',                d: 'Switches the pump. GPIO26 drives AIN1, AIN2 goes to GND, the 6 V supply feeds VM, and AOUT1 and AOUT2 run the pump.' },
+  veml:     { l: 'VEML7700',      n: 'VEML7700 light sensor',               d: 'Light in lux over I²C (address 0x10): SDA on GPIO21, SCL on GPIO22, powered from 3.3 V. It sits in the hood’s window on long jumpers.' },
+  dht:      { l: 'DHT22',         n: 'DHT22 temperature and humidity sensor', d: 'Air temperature and humidity on one data wire to GPIO4, powered from 3.3 V.' },
+  lm:       { l: 'LM393 board',   n: 'Soil moisture board (LM393)',         d: 'Turns the probe’s resistance into a 0–5 V signal on AO. It runs on the ESP32’s 5V pin. DO is not used.' },
+  probe:    { l: 'Soil probe',    n: 'Soil moisture probe',                 d: 'Two prongs in the soil. Wetter soil conducts better, so the reading follows the moisture.' },
+  div:      { l: 'R1 / R2',       n: 'Voltage divider, 2 × 10 kΩ',          d: 'Halves the soil signal from 0–5 V to 0–2.5 V, so GPIO34 stays below 3.3 V.' },
+  pump:     { l: 'Pump',          n: 'Mini submersible pump',               d: '3–6 V DC, in the water tank. AOUT1 goes to its + wire and AOUT2 to its − wire.' },
+  hose:     { l: 'Hose',          n: 'PVC hose, 8 × 10 mm',                 d: 'Carries water from the pump to the pot.' },
+  psu:      { l: '6 V supply',    n: '6 V pump supply',                     d: 'Powers the pump only: + to VM, − to the common ground.' },
+  usbc:     { l: 'USB-C in',      n: 'USB-C panel socket',                  d: 'Brings 5 V in through the back cover. Its rubber cap keeps water out.' },
+  w5:       { l: '5 V connector', n: 'Lever connector, 5 V',                d: 'Joins the USB-C socket’s 5 V to the micro-USB cable.' },
+  wg:       { l: 'GND connector', n: 'Lever connector, GND',                d: 'Joins the USB-C socket’s ground to the micro-USB cable.' },
+  usbcable: { l: 'USB cable',     n: 'Micro-USB power cable',               d: 'A cut micro-USB cable that carries the 5 V into the ESP32.' }
 };
-const REF = {
-  ref_breadboard: ['#f3eedf', 'tower', '830-point breadboard'], ref_esp32: ['#1d1f24', 'tower', 'ESP32 dev board'],
-  ref_usb_plug: ['#2b2b2b', 'tower', 'Micro-USB plug'], ref_drv8833: ['#d6312f', 'tower', 'DRV8833 pump driver'],
-  ref_lever_5v: ['#2f6fd0', 'tower', 'Lever connector'], ref_lever_gnd: ['#2f6fd0', 'tower', 'Lever connector'],
-  ref_usbc_socket: ['#15171a', 'cover', 'USB-C panel socket'], ref_dht22: ['#fafafa', 'cover', 'DHT22 sensor'],
-  ref_veml7700: ['#2346a8', 'hood', 'VEML7700 light sensor'],
+const C33='#e2294f',C5='#d4a017',C6='#f06a2b',CG='#3d424e',CDATA='#1fa36b',CSDA='#2f86e0',CSCL='#8a5ce0',CAO='#16a394',CP26='#e0218a',CAO2='#3a78ad';
+// [from, to, colour, what it carries]; "rail:<rail>:<row>" ends on the nearest free rail hole
+const W=[
+['esp.IO4','dht.OUT',CDATA,'DHT22 data on GPIO4'],
+['rail:v33:13','dht.VCC',C33,'3.3 V to the DHT22'],
+['rail:gJ:16','dht.GND',CG,'Ground to the DHT22'],
+['esp.IO21','veml.SDA',CSDA,'I²C data (SDA) on GPIO21'],
+['esp.IO22','veml.SCL',CSCL,'I²C clock (SCL) on GPIO22'],
+['rail:v33:70','veml.VIN',C33,'3.3 V to the VEML7700'],
+['rail:gJ:68','veml.GND',CG,'Ground to the VEML7700'],
+['esp.GND2','rail:gJ:12',CG,'ESP32 GND to the back GND rail'],
+['esp.5V','lm.VCC',C5,'5 V from the ESP32 to the soil board'],
+['lm.AO','div.in',CAO,'Soil signal (0–5 V) into R1'],
+['div.out','esp.IO34',CAO,'Divided soil signal (0–2.5 V) to GPIO34'],
+['rail:gJ:42','lm.GND',CG,'Ground to the soil board'],
+['esp.GND3','rail:gJ:20',CG,'ESP32 GND to the back GND rail'],
+['probe.1','lm.P1','#8e93a6','Probe lead +'],
+['probe.2','lm.P2','#7a62b0','Probe lead −'],
+['esp.IO26','drv.AIN1',CP26,'Pump on/off from GPIO26 to AIN1'],
+['rail:v33:44','drv.SLP',C33,'3.3 V to nSLEEP, only if the module has no pull-up'],
+['drv.AIN2','rail:gA:45',CG,'AIN2 to ground'],
+['drv.GND','rail:gA:50',CG,'Driver GND to ground'],
+['esp.GND','rail:gA:8',CG,'ESP32 GND to the front GND rail'],
+['psu.+','drv.VM',C6,'6 V into VM, the driver’s motor supply'],
+['psu.-','rail:gA:55',CG,'6 V supply − to ground'],
+['drv.AO1','pump.+',C6,'AOUT1 to pump +'],
+['drv.AO2','pump.-',CAO2,'AOUT2 to pump −'],
+['esp.3V3','rail:v33:20',C33,'ESP32 3.3 V to the 3.3 V rail'],
+['usbc.+','w5.1',C5,'USB-C 5 V into the lever connector'],
+['usbc.-','wg.1',CG,'USB-C ground into the lever connector'],
+['w5.2','usbcable.+',C5,'5 V on to the micro-USB cable'],
+['wg.2','usbcable.-',CG,'Ground on to the micro-USB cable']
+].map(([a,b,c,t])=>({a,b,c,t}));
+
+// ---------------------------------------------------------------- page helpers
+const h=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;for(const k of kids)if(k!=null)e.append(k);return e;};
+const partOf=id=>id.startsWith('rail')?'bb':id.split('.')[0];
+const names={};
+const nameOf=id=>names[id]||id;
+const wiresOf=id=>W.filter(w=>partOf(w.a)===id||partOf(w.b)===id).length;
+
+let sel=null,showLabels=true,api=null;
+
+const showTip=(title,body,x,y)=>{
+  tip.replaceChildren(h('b',null,title),body);
+  tip.style.display='block';
+  const r=tip.getBoundingClientRect();
+  tip.style.left=Math.max(8,Math.min(x+16,innerWidth-r.width-8))+'px';
+  tip.style.top=Math.max(8,Math.min(y+14,innerHeight-r.height-8))+'px';
 };
-// exploded offsets in model coordinates (mm): x right, y front, z up
-const EXP = { body: [0, 0, 0], liner: [0, 0, 95], hood: [0, -80, 150], cover: [0, -150, 0], tower: [0, -80, 0], hose_clip: [0, 0, 150] };
+const hideTip=()=>{tip.style.display='none';};
+const tipFor=(p,x,y)=>{
+  if(!p)return hideTip();
+  if(p.k==='p'){const P=PARTS[p.id];showTip(P.n,P.d,x,y);}
+  else{const w=W[p.i];showTip(w.t,nameOf(w.a)+' → '+nameOf(w.b),x,y);}
+};
 
-// ---------------------------------------------------------------- renderer
-const W = +q.get('w') || innerWidth, H = +q.get('h') || innerHeight;
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: CAPTURE });
-renderer.setPixelRatio(CAPTURE ? 1 : Math.min(devicePixelRatio, 2));
-renderer.setSize(W, H);
-renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.localClippingEnabled = true;
-document.body.appendChild(renderer.domElement);
+const select=(s,focus)=>{
+  sel=s;
+  if(api)api.highlight(focus);
+  if(!s){hint.textContent=HINT;return;}
+  if(s.k==='p'){const n=wiresOf(s.id);hint.textContent=PARTS[s.id].n+(n?' · '+n+(n>1?' connections':' connection'):'')+' · click empty space to clear';}
+  else hint.textContent=W[s.i].t+' · click empty space to clear';
+};
 
-const scene = new THREE.Scene();
-const bg = q.get('bg');
-if (bg && bg !== 'none') scene.background = new THREE.Color(bg).convertSRGBToLinear();
+$('#bLbl').addEventListener('click',e=>{showLabels=!showLabels;const b=e.currentTarget;b.classList.toggle('on',showLabels);b.setAttribute('aria-pressed',showLabels);});
+addEventListener('keydown',e=>{if(e.key==='Escape'){select(null);hideTip();}});
 
-scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a2f36, 0.85));
-const key = new THREE.DirectionalLight(0xfff3e6, 1.25);
-key.position.set(-260, 420, -220);
-key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
-Object.assign(key.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 10, far: 1400 });
-key.shadow.bias = -0.0004;
-key.shadow.radius = 4;
-scene.add(key);
-const rim = new THREE.DirectionalLight(0x9fc4ff, 0.55); rim.position.set(320, 220, 380); scene.add(rim);
-const fillL = new THREE.DirectionalLight(0xffffff, 0.25); fillL.position.set(300, 100, -300); scene.add(fillL);
+let renderer=null;
+if(T&&T.OrbitControls){try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:CAPTURE});}catch(err){renderer=null;}}
+if(!renderer){
+  $('#loading').textContent=T&&T.OrbitControls?'This page needs WebGL, which is turned off in this browser.':'The 3D library didn’t load. Reload the page to try again.';
+} else {
+// ---------------------------------------------------------------- scene
+const V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.setClearColor(0x000000,0);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+view.prepend(renderer.domElement);
+const scene=new T.Scene();
+const cam=new T.PerspectiveCamera(38,1,1,4000);
+const ctl=new T.OrbitControls(cam,renderer.domElement);
+ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=Math.PI*.49;ctl.minDistance=30;ctl.maxDistance=1600;
+scene.add(new T.HemisphereLight('#e8eeff','#2a2f36',.8));
+const sun=new T.DirectionalLight('#ffffff',.95);sun.position.set(-160,340,220);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-340,right:340,top:340,bottom:-340,near:10,far:1000});sun.shadow.bias=-.0004;
+scene.add(sun);
+const fill=new T.DirectionalLight('#9fc4ff',.35);fill.position.set(240,160,-220);scene.add(fill);
+const ground=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.ShadowMaterial({opacity:.35}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
-// soft stage under the model
-const stageTex = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gr.addColorStop(0, 'rgba(255,255,255,0.10)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.04)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
-})();
-const stage = new THREE.Mesh(new THREE.CircleGeometry(320, 64), new THREE.MeshBasicMaterial({ map: stageTex, transparent: true, depthWrite: false }));
-stage.rotation.x = -Math.PI / 2; stage.position.y = -0.4;
-if (q.get('stage') !== '0') scene.add(stage);
-const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.ShadowMaterial({ opacity: +(q.get('shadow') || 0.32) }));
-shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.receiveShadow = true; scene.add(shadowFloor);
+const mats={};
+const M=(c,o)=>{const k=c+JSON.stringify(o||{});return mats[k]||(mats[k]=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:0},o)));};
+const add=(g,geo,mat,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+const box=(g,w,hh,d,c,x,y,z,o)=>add(g,new T.BoxGeometry(w,hh,d),M(c,o),x,y,z);
+const cyl=(g,r1,r2,hh,c,x,y,z,o,s)=>add(g,new T.CylinderGeometry(r1,r2,hh,s||28),M(c,o),x,y,z);
+const METAL={metalness:.85,roughness:.3};
+const groups={};
+const part=id=>{const g=new T.Group();g.name=id;scene.add(g);groups[id]=g;return g;};
+const pins={};
+const pin=(id,p,d,label,hs)=>{pins[id]={p,d:d.clone().normalize(),h:hs||'dupont'};names[id]=label;};
+// header pin + plastic; returns where a female jumper starts
+const hdr=(g,x,y,z,s)=>{box(g,.64,.64,6,'#d6d6d6',x,y,z+s*3,METAL);box(g,2.5,2.5,2.5,'#151515',x,y,z+s*.9);return V(x,y,z+s*2.4);};
 
-// model root: model coordinates (z up) -> three.js (y up)
-const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
-const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
-const meshes = {};
+// ---------- breadboard
+const BT=8.5,P=2.54,rowX=r=>-78.74+(r-1)*P;
+const COL={a:13.97,b:11.43,c:8.89,d:6.35,e:3.81,f:-3.81,g:-6.35,h:-8.89,i:-11.43,j:-13.97};
+const RAILZ={gA:19.7,pA:22.2,gJ:-19.7,v33:-22.2};
+const RAILN={gA:'Front GND rail',pA:'Front + rail',gJ:'Back GND rail',v33:'3.3 V rail'};
+const railXs=[];for(let g=0;g<10;g++)for(let k=0;k<5;k++)railXs.push(-73.66+g*15.24+k*P);
+const hole=(r,c)=>V(rowX(r),BT,COL[c]);
+{
+ const g=part('bb');
+ box(g,165.1,BT,54.6,'#ece6d6',0,BT/2,0,{roughness:.85});
+ box(g,158,.3,2.4,'#cfc8b4',0,BT+.06,0);
+ [[25,'#d8473a'],[16.9,'#3f6fd1'],[-16.9,'#3f6fd1'],[-25,'#d8473a']].forEach(([z,c])=>box(g,150,.12,.6,c,0,BT+.07,z));
+ const pts=[];for(let r=1;r<=63;r++)for(const c in COL)pts.push([rowX(r),COL[c]]);
+ for(const z of Object.values(RAILZ))for(const x of railXs)pts.push([x,z]);
+ const im=new T.InstancedMesh(new T.BoxGeometry(1.1,.2,1.1),M('#55524a'),pts.length);
+ const o=new T.Object3D();pts.forEach(([x,z],i)=>{o.position.set(x,BT+.03,z);o.updateMatrix();im.setMatrixAt(i,o.matrix);});
+ im.receiveShadow=true;g.add(im);
+}
+// rail endpoints: the nearest free rail hole to a row
+const used={};
+const ep=id=>{
+ if(pins[id])return pins[id];
+ const s=id.split(':'),k=s[1],x0=rowX(+s[2]);
+ const u=used[k]||(used[k]=new Set());
+ let best=null;for(const x of railXs){if(u.has(x))continue;if(best===null||Math.abs(x-x0)<Math.abs(best-x0))best=x;}
+ u.add(best);
+ pins[id]={p:V(best,BT,RAILZ[k]),d:UP,h:'dupont'};names[id]=RAILN[k];
+ return pins[id];
+};
 
-function material(hex, opts = {}) {
-  return new THREE.MeshStandardMaterial(Object.assign({
-    color: new THREE.Color(hex).convertSRGBToLinear(), roughness: 0.52, metalness: 0.0,
-    side: THREE.DoubleSide, clippingPlanes: [], clipShadows: true }, opts));
+// ---------- ESP32 NodeMCU-32S (USB end at row 1)
+const cx=(rowX(1)+rowX(19))/2,ex=cx-1.2;
+{
+ const g=part('esp'),y0=BT;
+ for(const c of['b','i'])box(g,48.3,2.5,2.5,'#151515',cx,y0+1.25,COL[c]);
+ box(g,51.5,1.6,25.5,'#1b1c20',ex,y0+3.3,0,{roughness:.45});
+ const im=new T.InstancedMesh(new T.CylinderGeometry(.7,.7,1.2,8),M('#cfcfcf',METAL),38);
+ const o=new T.Object3D();let n=0;for(let r=1;r<=19;r++)for(const c of['b','i']){o.position.set(rowX(r),y0+4.5,COL[c]);o.updateMatrix();im.setMatrixAt(n++,o.matrix);}
+ g.add(im);
+ const mx=ex+25.75-12.75;
+ box(g,25.5,.9,18,'#23262e',mx,y0+4.55,0);
+ box(g,17.6,2.4,15.8,'#c5cad1',mx-3.95,y0+6.2,0,METAL);
+ box(g,5.5,.15,15,'#b8954a',mx+9.4,y0+5.05,0,{metalness:.6,roughness:.4});
+ box(g,5.8,2.8,7.6,'#bfc3c9',ex-23.2,y0+5.5,0,METAL);
+ for(const z of[8.6,-8.6]){box(g,3.6,1.4,3.6,'#c2c2c2',ex-20,y0+4.8,z,METAL);cyl(g,1,1,1.2,'#111',ex-20,y0+6.1,z);}
+ box(g,5,1,5,'#0d0d0d',ex-12,y0+4.6,-3);
+ box(g,6.5,1.6,3.5,'#0d0d0d',ex-5,y0+4.9,7);
+ box(g,1.6,.6,1,'#ff6b5e',ex-15,y0+4.4,-9.5,{emissive:'#ff2a1a',emissiveIntensity:.7});
+}
+const espB=['5V','CMD','SD3','SD2','IO13','GND','IO12','IO14','IO27','IO26','IO25','IO33','IO32','IO35','IO34','IO39','IO36','EN','3V3'];
+const espI=['CLK','SD0','SD1','IO15','IO2','IO0','IO4','IO16','IO17','IO5','IO18','IO19','GND2','IO21','RX','TX','IO22','IO23','GND3'];
+const pn=n=>n.startsWith('IO')?'GPIO'+n.slice(2):n.replace(/\d$/,'');
+espB.forEach((n,i)=>pin('esp.'+n,hole(i+1,'a'),UP,'ESP32 '+pn(n)));
+espI.forEach((n,i)=>pin('esp.'+n,hole(i+1,'j'),UP,'ESP32 '+pn(n)));
+
+// ---------- DRV8833 (rows 45–52)
+{
+ const g=part('drv'),dx=rowX(48.5),dz=(COL.c+COL.g)/2,y0=BT;
+ for(const c of['c','g'])box(g,20.3,2.5,2.5,'#151515',dx,y0+1.25,COL[c]);
+ box(g,21,1.6,18,'#d23b2d',dx,y0+3.3,dz,{roughness:.5});
+ const im=new T.InstancedMesh(new T.CylinderGeometry(.75,.75,1.3,8),M('#d4d4d4',METAL),16);
+ const o=new T.Object3D();let n=0;for(let r=45;r<=52;r++)for(const c of['c','g']){o.position.set(rowX(r),y0+4.5,COL[c]);o.updateMatrix();im.setMatrixAt(n++,o.matrix);}
+ g.add(im);
+ box(g,6.5,1.1,4.4,'#151515',dx,y0+4.6,dz);
+ box(g,3.2,1.6,1.8,'#c9a66b',dx+5,y0+4.9,dz-5);
+ box(g,2,.8,1.2,'#e8e2d0',dx-5,y0+4.5,dz-5);
+ [['AIN1',46],['AIN2',47],['GND',48],['VM',52]].forEach(([n,r])=>pin('drv.'+n,hole(r,'a'),UP,'DRV8833 '+n));
+ [['SLP',46,'nSLEEP'],['AO1',50,'AOUT1'],['AO2',51,'AOUT2']].forEach(([n,r,l])=>pin('drv.'+n,hole(r,'j'),UP,'DRV8833 '+l));
 }
 
-// ---------------------------------------------------------------- plant (a stylised rosette succulent)
-const plant = new THREE.Group();
-(() => {
-  const dark = material('#2d5a30', { roughness: 0.7 }), light = material('#4f7d3f', { roughness: 0.7 });
-  for (let i = 0; i < 34; i++) {
-    const ring = i / 34, len = 46 + 40 * (1 - ring) * (0.85 + 0.3 * ((i * 37) % 10) / 10);
-    const geo = new THREE.ConeGeometry(5.2 - 1.6 * ring, len, 7, 4); geo.translate(0, len / 2, 0);
-    const pos = geo.attributes.position; // bend each leaf outwards
-    for (let k = 0; k < pos.count; k++) { const y = pos.getY(k); pos.setZ(k, pos.getZ(k) + 0.0026 * y * y); }
-    geo.computeVertexNormals();
-    const leaf = new THREE.Mesh(geo, i % 3 ? dark : light); leaf.castShadow = true;
-    const p = new THREE.Group(); p.add(leaf);
-    p.rotation.y = i * 2.39996; leaf.rotation.x = 0.18 + 0.95 * ring;
-    plant.add(p);
-  }
-  const soil = new THREE.Mesh(new THREE.CylinderGeometry(53.5, 50, 3, 64), material('#4a3627', { roughness: 1 }));
-  soil.position.y = -2; soil.receiveShadow = true; plant.add(soil);
-  plant.position.set(0, 105, 0);
-  scene.add(plant);
-})();
+// ---------- voltage divider (rows 30–34): AO → R1 → GPIO34, R2 → GND
+{
+ const g=part('div');
+ const res=(a,b)=>{
+  const mid=a.clone().add(b).multiplyScalar(.5);mid.y=BT+3.2;
+  const dir=b.clone().sub(a).setY(0).normalize();
+  const body=new T.Group();body.position.copy(mid);body.quaternion.setFromUnitVectors(V(0,0,1),dir);g.add(body);
+  const cy=new T.Mesh(new T.CylinderGeometry(1.15,1.15,6.3,20),M('#d6bc86'));cy.rotation.x=Math.PI/2;cy.castShadow=true;body.add(cy);
+  [-1.9,-.8,.3,2.1].forEach((z,i)=>{const r=new T.Mesh(new T.CylinderGeometry(1.2,1.2,.5,20),M(['#6b3a1f','#161616','#e8731c','#c9a33b'][i]));r.rotation.x=Math.PI/2;r.position.z=z;body.add(r);});
+  [[a,-3.15],[b,3.15]].forEach(([hp,s])=>{const e=mid.clone().addScaledVector(dir,s);const c=new T.CatmullRomCurve3([V(hp.x,BT-.3,hp.z),V(hp.x,BT+2.2,hp.z),e]);add(g,new T.TubeGeometry(c,12,.3,6),M('#c8c8c8',METAL),0,0,0);});
+ };
+ res(hole(30,'h'),hole(34,'h'));
+ res(hole(34,'g'),ep('rail:gJ:34').p);
+ pin('div.in',hole(30,'j'),UP,'R1 (divider input, row 30)');
+ pin('div.out',hole(34,'j'),UP,'R1/R2 junction (row 34)');
+}
 
-// ---------------------------------------------------------------- load
-const loader = new THREE.STLLoader();
-const state = { explode: 0, explodeTarget: 0, section: false, electronics: true, plant: true, rotate: !CAPTURE };
-fetch('models/manifest.json').then(r => r.json()).then(man => {
-  const keys = Object.keys(man.parts).filter(k => k !== 'ref_wires');
-  let left = keys.length;
-  keys.forEach(k => loader.load('models/' + man.parts[k].file, geo => {
-    geo.computeVertexNormals();
-    const isRef = k.startsWith('ref_');
-    const m = new THREE.Mesh(geo, material(isRef ? REF[k][0] : PARTS[k].color, isRef ? { roughness: 0.6 } : {}));
-    m.castShadow = true; m.receiveShadow = true;
-    m.userData = { key: k, group: isRef ? REF[k][1] : k, isRef };
-    meshes[k] = m; root.add(m);
-    if (--left === 0) ready();
-  }));
+// ---------- VEML7700 (off the board: it goes outside the pot on male–female jumpers; header faces the breadboard)
+{
+ const g=part('veml'),vx=112,vz=-100,y0=0;
+ box(g,25.4,1.6,17.8,'#1f3f93',vx,y0+.8,vz,{roughness:.5});
+ for(const x of[vx-8.9,vx+8.9]){cyl(g,2.6,2.6,1.7,'#d2b04c',x,y0+.85,vz-5.4,{metalness:.7,roughness:.3});cyl(g,1.6,1.6,1.8,'#121b24',x,y0+.9,vz-5.4);}
+ box(g,4,1,2.2,'#e9eef5',vx+1.5,y0+2,vz+1,{roughness:.2});
+ box(g,3,1,3,'#151515',vx-5,y0+2,vz-1);
+ ['VIN','3Vo','GND','SCL','SDA'].forEach((n,i)=>{const p=hdr(g,vx+(i-2)*P,y0+2.2,vz+8.9,1);if(n!=='3Vo')pin('veml.'+n,p,V(0,0,1),'VEML7700 '+n);});
+}
+
+// ---------- DHT22 module
+{
+ const g=part('dht'),hx=-45,hz=-84;
+ box(g,15.5,1.6,29,'#151515',hx,.8,hz);
+ box(g,15.1,7.7,20,'#f1f1ee',hx,1.6+3.85,hz-4,{roughness:.7});
+ for(let i=0;i<3;i++)for(let j=0;j<5;j++)box(g,2.4,.3,2.2,'#8a8d96',hx-4.4+i*4.4,1.6+7.7+.05,hz-11.5+j*3.7);
+ [['VCC','VCC'],['OUT','DATA'],['GND','GND']].forEach(([id,l],i)=>pin('dht.'+id,hdr(g,hx+(i-1)*P,2.2,hz+14.5,1),V(0,0,1),'DHT22 '+l));
+}
+
+// ---------- LM393 soil board
+{
+ const g=part('lm'),lx=25,lz=-80;
+ box(g,14,1.6,32,'#18295a',lx,.8,lz,{roughness:.5});
+ box(g,6.6,4.6,6.6,'#2f62d6',lx+2.5,1.6+2.3,lz+1);
+ box(g,4.4,.3,1,'#f2f2f2',lx+2.5,1.6+4.7,lz+1);box(g,1,.3,4.4,'#f2f2f2',lx+2.5,1.6+4.7,lz+1);
+ box(g,4,1.5,5,'#111',lx-3,1.6+.75,lz-7);
+ box(g,1.6,.7,1,'#ffd0d0',lx-4,1.6+.35,lz+9,{emissive:'#ff3b30',emissiveIntensity:.8});
+ box(g,1.6,.7,1,'#e6e6e6',lx-4,1.6+.35,lz+5);
+ ['AO','DO','GND','VCC'].forEach((n,i)=>{const p=hdr(g,lx+(i-1.5)*P,2.2,lz+16,1);if(n!=='DO')pin('lm.'+n,p,V(0,0,1),'Soil board '+n);});
+ ['P1','P2'].forEach((n,i)=>pin('lm.'+n,hdr(g,lx+(i-.5)*P,2.2,lz-16,-1),V(0,0,-1),'Soil board probe '+(i?'−':'+')));
+}
+
+// ---------- soil probe (fork)
+{
+ const g=part('probe'),px=25,pz=-140;
+ const sh=new T.Shape();[[-10,0],[10,0],[10,52],[6.5,60],[3,52],[3,14],[-3,14],[-3,52],[-6.5,60],[-10,52]].forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));
+ const m=add(g,new T.ExtrudeGeometry(sh,{depth:1.6,bevelEnabled:false}),M('#cfcd9c',{roughness:.6}),px,0,pz);m.rotation.x=-Math.PI/2;
+ box(g,20,.25,12,'#141414',px,1.75,pz-6);
+ for(const x of[-6.5,6.5])box(g,2,.12,34,'#b7babf',px+x,1.68,pz-33,{metalness:.6,roughness:.4});
+ [0,1].forEach(i=>pin('probe.'+(i+1),hdr(g,px+(i-.5)*P,2.2,pz,1),V(0,0,1),'Soil probe '+(i?'−':'+')));
+}
+
+// ---------- pump with spliced lead
+{
+ const g=part('pump'),px=150,pz=-30,wh='#ecebe4',o={roughness:.45};
+ box(g,38.5,4,24,wh,px+7,5,pz,o);
+ for(const [x,z] of[[px-8,pz-9],[px-8,pz+9],[px+22,pz-9],[px+22,pz+9]])cyl(g,1.6,1.6,3,wh,x,1.5,z,o);
+ cyl(g,12,12,32,wh,px,23,pz,o);
+ cyl(g,10.5,11,2.5,wh,px,40.25,pz,o);
+ cyl(g,8,10.5,2,wh,px,42.5,pz,o);
+ cyl(g,3.9,3.9,10,wh,px+19,12,pz,o);cyl(g,3.25,3.6,6,wh,px+19,20,pz,o);
+ const lead=new T.CatmullRomCurve3([V(px,43,pz),V(px,68,pz-2),V(px-14,80,pz-8),V(px-34,46,pz-12),V(px-44,7,pz-12)]);
+ add(g,new T.TubeGeometry(lead,48,1.7,10),M('#141414',{roughness:.5}),0,0,0);
+ pin('pump.+',V(px-46,6,pz-10.2),V(-1,0,0),'Pump +','shrink');
+ pin('pump.-',V(px-46,6,pz-13.8),V(-1,0,0),'Pump −','shrink');
+}
+
+// ---------- hose
+{
+ const g=part('hose');
+ const c=new T.CatmullRomCurve3([V(169,22,-30),V(169,55,-30),V(178,88,-22),V(205,104,0),V(238,90,26),V(258,56,44)]);
+ const m=add(g,new T.TubeGeometry(c,90,5,20),new T.MeshPhysicalMaterial({color:'#d9f1ff',roughness:.12,transparent:true,opacity:.42,clearcoat:1}),0,0,0);m.castShadow=false;
+}
+
+// ---------- external 6 V supply
+{
+ const g=part('psu'),px=95,pz=72;
+ box(g,58,16,32,'#2a2e37',px,8,pz,{roughness:.55});
+ const cv=document.createElement('canvas');cv.width=256;cv.height=128;
+ const c2=cv.getContext('2d');c2.fillStyle='#2a2e37';c2.fillRect(0,0,256,128);
+ c2.fillStyle='#ffffff';c2.font='800 76px Inter, Arial, sans-serif';c2.textAlign='center';c2.textBaseline='middle';c2.fillText('6 V',128,68);
+ const top=new T.Mesh(new T.PlaneGeometry(34,17),new T.MeshStandardMaterial({map:new T.CanvasTexture(cv),roughness:.7}));
+ top.rotation.x=-Math.PI/2;top.position.set(px,16.05,pz+4);g.add(top);
+ box(g,5,2,5,'#e8452c',px-10,17,pz-11,{roughness:.4});
+ box(g,5,2,5,'#151515',px+10,17,pz-11,{roughness:.4});
+ pin('psu.+',V(px-10,17.5,pz-13.5),V(0,0,-1),'6 V supply +','bare');
+ pin('psu.-',V(px+10,17.5,pz-13.5),V(0,0,-1),'6 V supply −','bare');
+}
+
+// ---------- USB-C panel socket (front left)
+{
+ const g=part('usbc'),ux=-175,uz=85;
+ cyl(g,10.4,10.4,3,'#bfc4cb',ux,1.5,uz,METAL,6);
+ cyl(g,7.6,7.6,10,'#2a2d33',ux,8,uz,{roughness:.5});
+ cyl(g,10,10,2.4,'#151515',ux,14.2,uz,{roughness:.85});
+ box(g,9,.8,3.4,'#050505',ux,15.1,uz);
+ box(g,7.4,.5,1.2,'#c9ccd2',ux,15.35,uz,METAL);
+ cyl(g,8,8,4,'#151515',ux-24,2,uz+8,{roughness:.9});
+ box(g,13,1.2,4,'#151515',ux-13,.6,uz+4,{roughness:.9});
+ pin('usbc.+',V(ux+9,2,uz-2),V(1,0,0),'USB‑C socket +','bare');
+ pin('usbc.-',V(ux+9,2,uz+2),V(1,0,0),'USB‑C socket −','bare');
+}
+
+// ---------- lever connectors
+const wago=(id,wx,wz,label)=>{
+ const g=part(id);
+ const b=add(g,new T.BoxGeometry(20.2,8.1,18.6),new T.MeshStandardMaterial({color:'#9aa6b4',transparent:true,opacity:.6,roughness:.25}),wx,4.05,wz);b.castShadow=false;
+ [-6.2,0,6.2].forEach((dz,i)=>{box(g,13,2.2,4.6,'#2f62d6',wx+2,9.2,wz+dz);box(g,6,1.4,3,'#c8a35a',wx-3,4,wz+dz,{metalness:.6,roughness:.4});pin(id+'.'+(i+1),V(wx-10.1,4,wz+dz),V(-1,0,0),label+', slot '+(i+1),'bare');});
+};
+wago('w5',-95,60,'5 V lever connector');
+wago('wg',-95,92,'GND lever connector');
+
+// ---------- micro-USB cable into the ESP32
+{
+ const g=part('usbcable'),y=BT+5.5,x0=ex-25.75;
+ box(g,6,1.8,5,'#c0c4ca',x0-2,y,0,METAL);
+ box(g,16,6.5,10,'#151515',x0-13,y,0,{roughness:.6});
+ const c=new T.CatmullRomCurve3([V(x0-21,y,0),V(x0-34,y-5,1),V(x0-50,3,20),V(x0-72,2.4,45),V(-160,2.4,57),V(-152,2.4,60)]);
+ add(g,new T.TubeGeometry(c,100,2,12),M('#141414',{roughness:.55}),0,0,0);
+ box(g,12,4.6,5.6,'#232323',-146,2.4,60,{roughness:.9});
+ pin('usbcable.+',V(-140,2.4,58.6),V(1,0,0),'Micro‑USB cable +','shrink');
+ pin('usbcable.-',V(-140,2.4,61.4),V(1,0,0),'Micro‑USB cable −','shrink');
+}
+
+// ---------- wires
+const HL={dupont:14,shrink:10,bare:0};
+const wobj=W.map((w,i)=>{
+ const A=ep(w.a),B=ep(w.b),la=HL[A.h],lb=HL[B.h];
+ const a0=A.p.clone().addScaledVector(A.d,la),b0=B.p.clone().addScaledVector(B.d,lb);
+ const dist=a0.distanceTo(b0),lift=Math.min(60,4+dist*.2),off=Math.min(8,dist*.3),up=Math.min(3,dist*.1);
+ const a1=a0.clone().addScaledVector(A.d,off).add(V(0,up,0)),b1=b0.clone().addScaledVector(B.d,off).add(V(0,up,0));
+ const mid=a1.clone().add(b1).multiplyScalar(.5);mid.y=Math.max(a1.y,b1.y)+lift;
+ const curve=new T.CatmullRomCurve3([a0,a1,mid,b1,b0],false,'centripetal');
+ const g=new T.Group();scene.add(g);
+ const mat=new T.MeshStandardMaterial({color:w.c,roughness:.5,transparent:true});
+ const hm=new T.MeshStandardMaterial({color:'#161616',roughness:.6,transparent:true});
+ const tube=new T.Mesh(new T.TubeGeometry(curve,72,.85,8),mat);tube.castShadow=true;g.add(tube);
+ [[A,la],[B,lb]].forEach(([E,l])=>{
+  if(!l)return;
+  let m;
+  if(E.h==='dupont'){m=new T.Mesh(new T.BoxGeometry(2.6,2.6,l),hm);m.quaternion.setFromUnitVectors(V(0,0,1),E.d);}
+  else{m=new T.Mesh(new T.CylinderGeometry(1.45,1.45,l,12),hm);m.quaternion.setFromUnitVectors(UP,E.d);}
+  m.position.copy(E.p).addScaledVector(E.d,l/2);m.castShadow=true;g.add(m);
+ });
+ g.traverse(o=>{if(o.isMesh)o.userData.pick={k:'w',i};});
+ return {g,mats:[mat,hm],mat,mid:curve.getPoint(.5)};
 });
+for(const id in groups)groups[id].traverse(o=>{if(o.isMesh)o.userData.pick={k:'p',id};});
+const pickables=[...Object.values(groups),...wobj.map(o=>o.g)];
+
+// ---------------------------------------------------------------- labels
+const labs=[];
+const bbox=new T.Box3();
+for(const id in groups){
+  bbox.setFromObject(groups[id]);
+  const c=bbox.getCenter(V(0,0,0));
+  const pos=id==='bb'?V(20,BT,27.3):V(c.x,bbox.max.y+4,c.z);
+  const b=h('button','lab',PARTS[id].l);b.type='button';b.dataset.part=id;b.setAttribute('aria-label',PARTS[id].n);
+  b.addEventListener('click',()=>select({k:'p',id},true));
+  labelsEl.append(b);labs.push({el:b,pos});
+}
+labelsEl.addEventListener('pointermove',e=>{const b=e.target.closest('.lab');if(b&&e.pointerType==='mouse')tipFor({k:'p',id:b.dataset.part},e.clientX,e.clientY);});
+labelsEl.addEventListener('pointerout',e=>{if(e.target.closest('.lab'))hideTip();});
+
+// ---------------------------------------------------------------- highlight
+let helpers=[];
+const highlight=focus=>{
+  helpers.forEach(x=>scene.remove(x));helpers=[];
+  const hit=w=>!sel||(sel.k==='w'?W[sel.i]===w:(partOf(w.a)===sel.id||partOf(w.b)===sel.id));
+  W.forEach((w,i)=>{
+    const on=hit(w),o=wobj[i];
+    o.mats.forEach(m=>{m.opacity=on?1:.1;m.depthWrite=on;});
+    o.mat.emissive.set(sel&&sel.k==='w'&&sel.i===i?'#4a4a4a':'#000000');
+  });
+  const ids=!sel?[]:sel.k==='p'?[sel.id]:[...new Set([partOf(W[sel.i].a),partOf(W[sel.i].b)])].filter(x=>x!=='bb');
+  ids.forEach(id=>{const bh=new T.BoxHelper(groups[id],0xf08a5d);helpers.push(bh);scene.add(bh);});
+  labelsEl.querySelectorAll('[data-part]').forEach(b=>b.classList.toggle('sel',ids.includes(b.dataset.part)));
+  if(focus&&sel&&sel.k==='p'){
+    bbox.setFromObject(groups[sel.id]);
+    const c=bbox.getCenter(V(0,0,0)),r=Math.max(60,bbox.getSize(V(0,0,0)).length()*2.2);
+    const d=cam.position.clone().sub(ctl.target).normalize();
+    fly(c.clone().addScaledVector(d,r+110),c);
+  }
+};
 
 // ---------------------------------------------------------------- camera
-const camera = new THREE.PerspectiveCamera(+q.get('fov') || 30, W / H, 1, 6000);
-const controls = CAPTURE ? null : new THREE.OrbitControls(camera, renderer.domElement);
-const TARGET_ASM = new THREE.Vector3(0, 98, 40), TARGET_EXP = new THREE.Vector3(0, 150, 70);
-camera.position.set(-470, 330, -520);
-camera.lookAt(TARGET_ASM);
-if (controls) {
-  controls.target.copy(TARGET_ASM); controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.minDistance = 220; controls.maxDistance = 1400; controls.maxPolarAngle = Math.PI * 0.495;
-  controls.autoRotate = true; controls.autoRotateSpeed = 0.9;
-  controls.addEventListener('start', () => setRotate(false));
-}
-
-function applyState() {
-  const e = state.explode;
-  for (const k in meshes) {
-    const m = meshes[k], off = EXP[m.userData.group] || [0, 0, 0];
-    m.position.set(off[0] * e, off[1] * e, off[2] * e);
-    m.visible = !m.userData.isRef || state.electronics;
-    if (!m.userData.isRef && hidden.has(k)) m.visible = false;
-    m.material.clippingPlanes = state.section ? [clipPlane] : [];
-  }
-  plant.visible = state.plant && !hidden.has('liner');
-  plant.position.y = 105 + EXP.liner[2] * e;
-  plant.traverse(o => { if (o.material) o.material.clippingPlanes = state.section ? [clipPlane] : []; });
-}
-const hidden = new Set();
-
-// ---------------------------------------------------------------- capture API (used to render the README images)
-window.renderFrame = (o = {}) => {
-  Object.assign(state, { explode: o.explode ?? 0, section: !!o.section, electronics: o.electronics ?? true, plant: o.plant ?? true });
-  applyState();
-  const t = new THREE.Vector3().lerpVectors(TARGET_ASM, TARGET_EXP, o.targetMix ?? state.explode);
-  if (o.target) t.set(...o.target);
-  const az = (o.az ?? 225) * Math.PI / 180, el = (o.el ?? 22) * Math.PI / 180, d = o.dist ?? 760;
-  camera.position.set(t.x + d * Math.cos(el) * Math.sin(az), t.y + d * Math.sin(el), t.z + d * Math.cos(el) * Math.cos(az));
-  camera.lookAt(t);
-  renderer.render(scene, camera);
-  return true;
+// [direction, distance on a 16:10 screen, target]; narrower screens move the camera back
+const VIEWS={iso:[V(-.2167,.5931,.7756),640,V(35,10,-45)],top:[V(0,1,.06),720,V(30,0,-45)],front:[V(0,.217,.976),680,V(30,20,-45)]};
+const viewAt=k=>{const [dir,d,t]=VIEWS[k],s=Math.min(1.9,Math.max(1,1.6/cam.aspect));return [t.clone().addScaledVector(dir.clone().normalize(),d*s),t.clone()];};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tween=null;
+const fly=(pos,tgt)=>{
+  if(reduce){cam.position.copy(pos);ctl.target.copy(tgt);ctl.update();return;}
+  tween={p0:cam.position.clone(),t0:ctl.target.clone(),p1:pos,t1:tgt,s:performance.now()};
 };
-// model coordinates (mm, z up) -> pixel coordinates of the last rendered frame
-window.project = pts => pts.map(([x, y, z]) => {
-  const v = new THREE.Vector3(x, z, -y).project(camera);
-  return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H];
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-view]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});
+  const [p,t]=viewAt(b.dataset.view);fly(p,t);
+}));
+
+// ---------------------------------------------------------------- picking
+const cv=renderer.domElement;
+const ray=new T.Raycaster(),ndc=new T.Vector2();
+const pickAt=e=>{
+  const r=cv.getBoundingClientRect();
+  ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,cam);
+  for(const x of ray.intersectObjects(pickables,true)){const p=x.object.userData.pick;if(!p)continue;if(p.k==='w'&&wobj[p.i].mat.opacity<.5)continue;return p;}
+  return null;
+};
+let down=null,moveEv=null;
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};hideTip();});
+cv.addEventListener('pointerup',e=>{
+  if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;
+  if(moved>6)return;
+  const p=pickAt(e);
+  select(p?(p.k==='p'?{k:'p',id:p.id}:{k:'w',i:p.i}):null);
+  tipFor(p,e.clientX,e.clientY);
 });
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(e.buttons){moveEv=null;hideTip();return;}moveEv=e;});
+cv.addEventListener('pointerleave',()=>{moveEv=null;hideTip();cv.classList.remove('hot');});
 
-// ---------------------------------------------------------------- UI
-const $ = id => document.getElementById(id);
-function setRotate(on) { state.rotate = on; if (controls) controls.autoRotate = on; $('bRot').classList.toggle('on', on); }
-function setExploded(on) { state.explodeTarget = on ? 1 : 0; $('bAsm').classList.toggle('on', !on); $('bExp').classList.toggle('on', on); }
-$('bAsm').onclick = () => setExploded(false);
-$('bExp').onclick = () => setExploded(true);
-$('bSec').onclick = e => { state.section = !state.section; e.currentTarget.classList.toggle('on', state.section); applyState(); };
-$('bEl').onclick = e => { state.electronics = !state.electronics; e.currentTarget.classList.toggle('on', state.electronics); applyState(); };
-$('bPl').onclick = e => { state.plant = !state.plant; e.currentTarget.classList.toggle('on', state.plant); applyState(); };
-$('bRot').onclick = () => setRotate(!state.rotate);
-
-const list = $('parts');
-for (const k in PARTS) {
-  const p = PARTS[k], row = document.createElement('div');
-  row.className = 'part'; row.dataset.key = k; row.title = 'Click to show or hide';
-  row.innerHTML = `<span class="sw" style="background:${p.color}"></span><span><b>${p.name}</b><small>${p.info}</small></span><span class="t">${p.time}<br>${p.g} g</span>`;
-  row.onclick = () => { hidden.has(k) ? hidden.delete(k) : hidden.add(k); row.classList.toggle('off', hidden.has(k)); applyState(); };
-  row.onmouseenter = () => highlight(k); row.onmouseleave = () => highlight(null);
-  list.appendChild(row);
-}
-
-let hl = null;
-function highlight(k) {
-  if (hl === k) return;
-  for (const key in meshes) meshes[key].material.emissive.setHex(0x000000);
-  document.querySelectorAll('.part').forEach(r => r.classList.toggle('hl', r.dataset.key === k));
-  hl = k;
-  if (k && meshes[k]) meshes[k].material.emissive.setHex(0x1c0f08);
-}
-
-const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
-renderer.domElement.addEventListener('pointermove', ev => {
-  mouse.set(ev.clientX / innerWidth * 2 - 1, -ev.clientY / innerHeight * 2 + 1);
-  ray.setFromCamera(mouse, camera);
-  const hit = ray.intersectObjects(Object.values(meshes).filter(m => m.visible), false)
-    .find(h => !state.section || h.point.x < 0);
-  if (!hit) { tip.style.display = 'none'; highlight(null); return; }
-  const k = hit.object.userData.key, p = PARTS[k];
-  highlight(p ? k : null);
-  tip.innerHTML = p ? `<b>${p.name}</b>${p.info}<br><span style="color:var(--muted)">${p.time} · ${p.g} g</span>` : `<b>${REF[k][2]}</b><span style="color:var(--muted)">Electronics (not printed)</span>`;
-  tip.style.display = 'block'; tip.style.left = (ev.clientX + 16) + 'px'; tip.style.top = (ev.clientY + 14) + 'px';
-});
-renderer.domElement.addEventListener('pointerleave', () => { tip.style.display = 'none'; highlight(null); });
-
-addEventListener('resize', () => {
-  if (CAPTURE) return;
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
-});
-
-function ready() {
-  $('loading').remove();
-  applyState();
-  if (CAPTURE) { document.title = 'ready'; return; }
-  const tick = () => {
-    const e = state.explode, t = state.explodeTarget;
-    if (Math.abs(t - e) > 0.001) {
-      state.explode += (t - e) * 0.09; applyState();
-      controls.target.lerpVectors(TARGET_ASM, TARGET_EXP, state.explode);
-    }
-    controls.update();
-    renderer.render(scene, camera);
-    requestAnimationFrame(tick);
+// ---------------------------------------------------------------- size and loop
+let VW=1,VH=1;
+const resize=()=>{VW=view.clientWidth;VH=view.clientHeight;renderer.setSize(VW,VH,false);cam.aspect=VW/VH;cam.updateProjectionMatrix();};
+new ResizeObserver(resize).observe(view);resize();
+{const [p,t]=viewAt('iso');cam.position.copy(p);ctl.target.copy(t);ctl.update();}
+const v=new T.Vector3();
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const placeLabels=()=>{
+  for(const L of labs){
+    v.copy(L.pos).project(cam);
+    const vis=showLabels&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
+    L.el.style.display=vis?'':'none';
+    if(vis)L.el.style.transform='translate('+((v.x*.5+.5)*VW).toFixed(1)+'px,'+((-v.y*.5+.5)*VH).toFixed(1)+'px) translate(-50%,-100%)';
+  }
+};
+const loop=now=>{
+  if(tween){const t=Math.min(1,(now-tween.s)/650),k=ease(t);cam.position.lerpVectors(tween.p0,tween.p1,k);ctl.target.lerpVectors(tween.t0,tween.t1,k);if(t>=1)tween=null;}
+  ctl.update();
+  if(moveEv){const e=moveEv;moveEv=null;const p=pickAt(e);cv.classList.toggle('hot',!!p);tipFor(p,e.clientX,e.clientY);}
+  renderer.render(scene,cam);
+  placeLabels();
+  requestAnimationFrame(loop);
+};
+$('#loading').remove();
+api={highlight};
+highlight();
+if(CAPTURE){
+  // ?capture=1 hides the page UI; &bg=none also drops the background. Used to render the README images.
+  if(new URLSearchParams(location.search).get('bg')==='none'){document.documentElement.style.background='transparent';document.body.style.background='transparent';}
+  window.renderFrame=o=>{
+    const t=V(...(o.target||[0,5,5])),az=(o.az??-15.6)*Math.PI/180,el=(o.el??36.4)*Math.PI/180,d=o.dist??438;
+    cam.position.set(t.x+d*Math.cos(el)*Math.sin(az),t.y+d*Math.sin(el),t.z+d*Math.cos(el)*Math.cos(az));
+    ctl.target.copy(t);cam.lookAt(t);
+    showLabels=!!o.labels;
+    renderer.render(scene,cam);placeLabels();
   };
-  tick();
+  window.project=pts=>pts.map(p=>{v.set(p[0],p[1],p[2]).project(cam);return[(v.x*.5+.5)*VW,(-v.y*.5+.5)*VH];});
+  document.title='ready';
+} else requestAnimationFrame(loop);
+}
 }
 </script>
 </body>

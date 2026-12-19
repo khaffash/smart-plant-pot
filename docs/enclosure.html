@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Plant Pot · Enclosure in 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%AA%B4%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Interactive 3D model of the smart plant pot's 3D-printed enclosure: a self-draining pot and a tower that holds the electronics.">
+<style>
+  :root {
+    --bg0: #0b1117; --bg1: #16222c; --ink: #eef2f5; --muted: #93a3b1; --line: rgba(255,255,255,.10);
+    --glass: rgba(18,27,35,.72); --accent: #e0603f; --accent2: #f08a5d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1200px 800px at 65% 40%, var(--bg1), var(--bg0)); }
+  canvas { display: block; position: fixed; inset: 0; outline: none; }
+  body.capture { background: transparent; }
+  body.capture .ui { display: none !important; }
+  .ui { position: fixed; z-index: 2; }
+  .brand { top: 28px; left: 32px; max-width: 420px; pointer-events: none; }
+  .brand .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent2); font-weight: 600; }
+  .brand h1 { margin: 8px 0 6px; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
+  .brand p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .brand .uni { margin-top: 12px; font-size: 13px; }
+  .tabs { pointer-events: auto; display: inline-flex; margin-bottom: 18px; padding: 3px; border-radius: 10px;
+    background: rgba(255,255,255,.06); border: 1px solid var(--line); }
+  .tabs a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 7px; }
+  .tabs a:hover { color: var(--ink); background: rgba(255,255,255,.06); }
+  .tabs a[aria-current="page"] { background: var(--accent); color: #fff; }
+  .toolbar { left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center;
+    padding: 8px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); flex-wrap: wrap; justify-content: center; }
+  .seg { display: flex; background: rgba(255,255,255,.06); border-radius: 10px; padding: 3px; }
+  button { font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); background: transparent; border: 0;
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: background .15s, color .15s; }
+  button:hover { background: rgba(255,255,255,.08); }
+  button.on { background: var(--accent); color: #fff; }
+  .toggle { border: 1px solid var(--line); }
+  .toggle.on { background: rgba(224,96,63,.18); color: #ffd9cc; border-color: rgba(224,96,63,.6); }
+  .panel { top: 24px; right: 24px; width: 300px; padding: 16px 16px 10px; border-radius: 14px; background: var(--glass);
+    border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .panel h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .part { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; padding: 8px 6px;
+    border-radius: 8px; cursor: pointer; }
+  .part:hover, .part.hl { background: rgba(255,255,255,.06); }
+  .part.off { opacity: .4; }
+  .sw { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .part b { display: block; font-size: 14px; font-weight: 600; }
+  .part small { color: var(--muted); font-size: 12px; }
+  .part .t { color: var(--muted); font-size: 12px; text-align: right; white-space: nowrap; }
+  .totals { margin-top: 8px; padding: 10px 6px 4px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
+    color: var(--muted); font-size: 12.5px; }
+  .totals b { color: var(--ink); }
+  .hint { left: 32px; bottom: 30px; color: var(--muted); font-size: 12.5px; pointer-events: none; }
+  .gh { top: 28px; right: 340px; }
+  .gh a { color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--glass); display: inline-flex; gap: 8px; align-items: center; }
+  .gh a:hover { border-color: rgba(255,255,255,.3); }
+  #tip { position: fixed; z-index: 3; pointer-events: none; padding: 8px 10px; border-radius: 8px; background: rgba(10,15,20,.92);
+    border: 1px solid var(--line); font-size: 12.5px; display: none; max-width: 260px; }
+  #tip b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; z-index: 4; }
+  @media (max-width: 900px) {
+    .panel, .gh, .hint { display: none; }
+    .brand { top: 18px; left: 18px; right: 18px; }
+    .brand h1 { font-size: 26px; }
+    .toolbar { bottom: 14px; width: calc(100% - 24px); }
+  }
+</style>
+</head>
+<body>
+<div id="loading" class="ui">Loading model…</div>
+
+<div class="ui brand">
+  <nav class="tabs" aria-label="3D models"><a href="index.html">Circuit</a><a href="enclosure.html" aria-current="page">Enclosure</a></nav>
+  <div class="eyebrow">Smart Plant Pot · Enclosure</div>
+  <h1>The enclosure in 3D</h1>
+  <p>A self-draining pot and a tower that holds the electronics, printed in six parts without supports. Hover a part for details.</p>
+  <p class="uni">Istanbul Okan University · Department of Mechatronics Engineering</p>
+</div>
+
+<div class="ui gh"><a href="https://github.com/khaffash/smart-plant-pot" target="_blank" rel="noopener">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+  Source on GitHub</a></div>
+
+<div class="ui panel">
+  <h2>Printed parts</h2>
+  <div id="parts"></div>
+  <div class="totals"><span>Total</span><span><b>≈ 21 h</b> · <b>≈ 342 g</b> PLA</span></div>
+</div>
+
+<div class="ui toolbar">
+  <div class="seg"><button id="bAsm" class="on">Assembled</button><button id="bExp">Exploded</button></div>
+  <button id="bSec" class="toggle">Section</button>
+  <button id="bEl" class="toggle on">Electronics</button>
+  <button id="bPl" class="toggle on">Plant</button>
+  <button id="bRot" class="toggle on">Rotate</button>
+</div>
+<div class="ui hint">Drag to orbit · scroll to zoom · hover a part for details</div>
+<div id="tip"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/STLLoader.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+"use strict";
+const q = new URLSearchParams(location.search);
+const CAPTURE = q.has('capture');
+if (CAPTURE) { document.body.classList.add('capture'); document.documentElement.style.background = 'transparent'; }
+
+// ---------------------------------------------------------------- parts
+const PARTS = {
+  body:      { name: 'Pot body',   info: 'Ø125 × 118 mm · drain reservoir · dovetail spine', time: '7 h 17 m', g: 129, color: '#d9472b' },
+  liner:     { name: 'Liner',      info: 'Removable soil pot · 15 drain holes',             time: '4 h 32 m', g: 77,  color: '#3a3f4b' },
+  tower:     { name: 'Tower',      info: '60 × 66 × 169 mm · holds the breadboard',         time: '5 h 21 m', g: 75,  color: '#d9472b' },
+  cover:     { name: 'Back cover', info: 'Slides in · DHT22 cage · USB-C socket',           time: '1 h 29 m', g: 24,  color: '#c23c22' },
+  hood:      { name: 'Hood',       info: 'Lifts off for USB · light-sensor window',         time: '2 h 25 m', g: 35,  color: '#ece7da' },
+  hose_clip: { name: 'Hose clip',  info: 'Clips on the rim · outlet points down',            time: '9 m',      g: 2,   color: '#ece7da' },
+};
+const REF = {
+  ref_breadboard: ['#f3eedf', 'tower', '830-point breadboard'], ref_esp32: ['#1d1f24', 'tower', 'ESP32 dev board'],
+  ref_usb_plug: ['#2b2b2b', 'tower', 'Micro-USB plug'], ref_drv8833: ['#d6312f', 'tower', 'DRV8833 pump driver'],
+  ref_lever_5v: ['#2f6fd0', 'tower', 'Lever connector'], ref_lever_gnd: ['#2f6fd0', 'tower', 'Lever connector'],
+  ref_usbc_socket: ['#15171a', 'cover', 'USB-C panel socket'], ref_dht22: ['#fafafa', 'cover', 'DHT22 sensor'],
+  ref_veml7700: ['#2346a8', 'hood', 'VEML7700 light sensor'],
+};
+// exploded offsets in model coordinates (mm): x right, y front, z up
+const EXP = { body: [0, 0, 0], liner: [0, 0, 95], hood: [0, -80, 150], cover: [0, -150, 0], tower: [0, -80, 0], hose_clip: [0, 0, 150] };
+
+// ---------------------------------------------------------------- renderer
+const W = +q.get('w') || innerWidth, H = +q.get('h') || innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: CAPTURE });
+renderer.setPixelRatio(CAPTURE ? 1 : Math.min(devicePixelRatio, 2));
+renderer.setSize(W, H);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const bg = q.get('bg');
+if (bg && bg !== 'none') scene.background = new THREE.Color(bg).convertSRGBToLinear();
+
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a2f36, 0.85));
+const key = new THREE.DirectionalLight(0xfff3e6, 1.25);
+key.position.set(-260, 420, -220);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 10, far: 1400 });
+key.shadow.bias = -0.0004;
+key.shadow.radius = 4;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x9fc4ff, 0.55); rim.position.set(320, 220, 380); scene.add(rim);
+const fillL = new THREE.DirectionalLight(0xffffff, 0.25); fillL.position.set(300, 100, -300); scene.add(fillL);
+
+// soft stage under the model
+const stageTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(255,255,255,0.10)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.04)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
+})();
+const stage = new THREE.Mesh(new THREE.CircleGeometry(320, 64), new THREE.MeshBasicMaterial({ map: stageTex, transparent: true, depthWrite: false }));
+stage.rotation.x = -Math.PI / 2; stage.position.y = -0.4;
+if (q.get('stage') !== '0') scene.add(stage);
+const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.ShadowMaterial({ opacity: +(q.get('shadow') || 0.32) }));
+shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.receiveShadow = true; scene.add(shadowFloor);
+
+// model root: model coordinates (z up) -> three.js (y up)
+const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
+const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+const meshes = {};
+
+function material(hex, opts = {}) {
+  return new THREE.MeshStandardMaterial(Object.assign({
+    color: new THREE.Color(hex).convertSRGBToLinear(), roughness: 0.52, metalness: 0.0,
+    side: THREE.DoubleSide, clippingPlanes: [], clipShadows: true }, opts));
+}
+
+// ---------------------------------------------------------------- plant (a stylised rosette succulent)
+const plant = new THREE.Group();
+(() => {
+  const dark = material('#2d5a30', { roughness: 0.7 }), light = material('#4f7d3f', { roughness: 0.7 });
+  for (let i = 0; i < 34; i++) {
+    const ring = i / 34, len = 46 + 40 * (1 - ring) * (0.85 + 0.3 * ((i * 37) % 10) / 10);
+    const geo = new THREE.ConeGeometry(5.2 - 1.6 * ring, len, 7, 4); geo.translate(0, len / 2, 0);
+    const pos = geo.attributes.position; // bend each leaf outwards
+    for (let k = 0; k < pos.count; k++) { const y = pos.getY(k); pos.setZ(k, pos.getZ(k) + 0.0026 * y * y); }
+    geo.computeVertexNormals();
+    const leaf = new THREE.Mesh(geo, i % 3 ? dark : light); leaf.castShadow = true;
+    const p = new THREE.Group(); p.add(leaf);
+    p.rotation.y = i * 2.39996; leaf.rotation.x = 0.18 + 0.95 * ring;
+    plant.add(p);
+  }
+  const soil = new THREE.Mesh(new THREE.CylinderGeometry(53.5, 50, 3, 64), material('#4a3627', { roughness: 1 }));
+  soil.position.y = -2; soil.receiveShadow = true; plant.add(soil);
+  plant.position.set(0, 105, 0);
+  scene.add(plant);
+})();
+
+// ---------------------------------------------------------------- load
+const loader = new THREE.STLLoader();
+const state = { explode: 0, explodeTarget: 0, section: false, electronics: true, plant: true, rotate: !CAPTURE };
+fetch('models/manifest.json').then(r => r.json()).then(man => {
+  const keys = Object.keys(man.parts).filter(k => k !== 'ref_wires');
+  let left = keys.length;
+  keys.forEach(k => loader.load('models/' + man.parts[k].file, geo => {
+    geo.computeVertexNormals();
+    const isRef = k.startsWith('ref_');
+    const m = new THREE.Mesh(geo, material(isRef ? REF[k][0] : PARTS[k].color, isRef ? { roughness: 0.6 } : {}));
+    m.castShadow = true; m.receiveShadow = true;
+    m.userData = { key: k, group: isRef ? REF[k][1] : k, isRef };
+    meshes[k] = m; root.add(m);
+    if (--left === 0) ready();
+  }));
+});
+
+// ---------------------------------------------------------------- camera
+const camera = new THREE.PerspectiveCamera(+q.get('fov') || 30, W / H, 1, 6000);
+const controls = CAPTURE ? null : new THREE.OrbitControls(camera, renderer.domElement);
+const TARGET_ASM = new THREE.Vector3(0, 98, 40), TARGET_EXP = new THREE.Vector3(0, 150, 70);
+camera.position.set(-470, 330, -520);
+camera.lookAt(TARGET_ASM);
+if (controls) {
+  controls.target.copy(TARGET_ASM); controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.minDistance = 220; controls.maxDistance = 1400; controls.maxPolarAngle = Math.PI * 0.495;
+  controls.autoRotate = true; controls.autoRotateSpeed = 0.9;
+  controls.addEventListener('start', () => setRotate(false));
+}
+
+function applyState() {
+  const e = state.explode;
+  for (const k in meshes) {
+    const m = meshes[k], off = EXP[m.userData.group] || [0, 0, 0];
+    m.position.set(off[0] * e, off[1] * e, off[2] * e);
+    m.visible = !m.userData.isRef || state.electronics;
+    if (!m.userData.isRef && hidden.has(k)) m.visible = false;
+    m.material.clippingPlanes = state.section ? [clipPlane] : [];
+  }
+  plant.visible = state.plant && !hidden.has('liner');
+  plant.position.y = 105 + EXP.liner[2] * e;
+  plant.traverse(o => { if (o.material) o.material.clippingPlanes = state.section ? [clipPlane] : []; });
+}
+const hidden = new Set();
+
+// ---------------------------------------------------------------- capture API (used to render the README images)
+window.renderFrame = (o = {}) => {
+  Object.assign(state, { explode: o.explode ?? 0, section: !!o.section, electronics: o.electronics ?? true, plant: o.plant ?? true });
+  applyState();
+  const t = new THREE.Vector3().lerpVectors(TARGET_ASM, TARGET_EXP, o.targetMix ?? state.explode);
+  if (o.target) t.set(...o.target);
+  const az = (o.az ?? 225) * Math.PI / 180, el = (o.el ?? 22) * Math.PI / 180, d = o.dist ?? 760;
+  camera.position.set(t.x + d * Math.cos(el) * Math.sin(az), t.y + d * Math.sin(el), t.z + d * Math.cos(el) * Math.cos(az));
+  camera.lookAt(t);
+  renderer.render(scene, camera);
+  return true;
+};
+// model coordinates (mm, z up) -> pixel coordinates of the last rendered frame
+window.project = pts => pts.map(([x, y, z]) => {
+  const v = new THREE.Vector3(x, z, -y).project(camera);
+  return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H];
+});
+
+// ---------------------------------------------------------------- UI
+const $ = id => document.getElementById(id);
+function setRotate(on) { state.rotate = on; if (controls) controls.autoRotate = on; $('bRot').classList.toggle('on', on); }
+function setExploded(on) { state.explodeTarget = on ? 1 : 0; $('bAsm').classList.toggle('on', !on); $('bExp').classList.toggle('on', on); }
+$('bAsm').onclick = () => setExploded(false);
+$('bExp').onclick = () => setExploded(true);
+$('bSec').onclick = e => { state.section = !state.section; e.currentTarget.classList.toggle('on', state.section); applyState(); };
+$('bEl').onclick = e => { state.electronics = !state.electronics; e.currentTarget.classList.toggle('on', state.electronics); applyState(); };
+$('bPl').onclick = e => { state.plant = !state.plant; e.currentTarget.classList.toggle('on', state.plant); applyState(); };
+$('bRot').onclick = () => setRotate(!state.rotate);
+
+const list = $('parts');
+for (const k in PARTS) {
+  const p = PARTS[k], row = document.createElement('div');
+  row.className = 'part'; row.dataset.key = k; row.title = 'Click to show or hide';
+  row.innerHTML = `<span class="sw" style="background:${p.color}"></span><span><b>${p.name}</b><small>${p.info}</small></span><span class="t">${p.time}<br>${p.g} g</span>`;
+  row.onclick = () => { hidden.has(k) ? hidden.delete(k) : hidden.add(k); row.classList.toggle('off', hidden.has(k)); applyState(); };
+  row.onmouseenter = () => highlight(k); row.onmouseleave = () => highlight(null);
+  list.appendChild(row);
+}
+
+let hl = null;
+function highlight(k) {
+  if (hl === k) return;
+  for (const key in meshes) meshes[key].material.emissive.setHex(0x000000);
+  document.querySelectorAll('.part').forEach(r => r.classList.toggle('hl', r.dataset.key === k));
+  hl = k;
+  if (k && meshes[k]) meshes[k].material.emissive.setHex(0x1c0f08);
+}
+
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
+renderer.domElement.addEventListener('pointermove', ev => {
+  mouse.set(ev.clientX / innerWidth * 2 - 1, -ev.clientY / innerHeight * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(Object.values(meshes).filter(m => m.visible), false)
+    .find(h => !state.section || h.point.x < 0);
+  if (!hit) { tip.style.display = 'none'; highlight(null); return; }
+  const k = hit.object.userData.key, p = PARTS[k];
+  highlight(p ? k : null);
+  tip.innerHTML = p ? `<b>${p.name}</b>${p.info}<br><span style="color:var(--muted)">${p.time} · ${p.g} g</span>` : `<b>${REF[k][2]}</b><span style="color:var(--muted)">Electronics (not printed)</span>`;
+  tip.style.display = 'block'; tip.style.left = (ev.clientX + 16) + 'px'; tip.style.top = (ev.clientY + 14) + 'px';
+});
+renderer.domElement.addEventListener('pointerleave', () => { tip.style.display = 'none'; highlight(null); });
+
+addEventListener('resize', () => {
+  if (CAPTURE) return;
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
+});
+
+function ready() {
+  $('loading').remove();
+  applyState();
+  if (CAPTURE) { document.title = 'ready'; return; }
+  const tick = () => {
+    const e = state.explode, t = state.explodeTarget;
+    if (Math.abs(t - e) > 0.001) {
+      state.explode += (t - e) * 0.09; applyState();
+      controls.target.lerpVectors(TARGET_ASM, TARGET_EXP, state.explode);
+    }
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+</script>
+</body>
+</html>
