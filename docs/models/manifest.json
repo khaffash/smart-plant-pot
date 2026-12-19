@@ -1,0 +1,134 @@
+{
+ "parts": {
+  "body": {
+   "file": "body.stl"
+  },
+  "liner": {
+   "file": "liner.stl"
+  },
+  "tower": {
+   "file": "tower.stl"
+  },
+  "cover": {
+   "file": "cover.stl"
+  },
+  "hood": {
+   "file": "hood.stl"
+  },
+  "hose_clip": {
+   "file": "hose_clip.stl"
+  },
+  "ref_breadboard": {
+   "file": "ref_breadboard.stl"
+  },
+  "ref_esp32": {
+   "file": "ref_esp32.stl"
+  },
+  "ref_usb_plug": {
+   "file": "ref_usb_plug.stl"
+  },
+  "ref_drv8833": {
+   "file": "ref_drv8833.stl"
+  },
+  "ref_wires": {
+   "file": "ref_wires.stl"
+  },
+  "ref_lever_5v": {
+   "file": "ref_lever_5v.stl"
+  },
+  "ref_lever_gnd": {
+   "file": "ref_lever_gnd.stl"
+  },
+  "ref_usbc_socket": {
+   "file": "ref_usbc_socket.stl"
+  },
+  "ref_dht22": {
+   "file": "ref_dht22.stl"
+  },
+  "ref_veml7700": {
+   "file": "ref_veml7700.stl"
+  }
+ },
+ "labels": [
+  [
+   "Light sensor (VEML7700), outside, facing up",
+   [
+    0,
+    -99.35,
+    209.0
+   ]
+  ],
+  [
+   "Hood: lift off for the micro-USB port and BOOT",
+   [
+    -31.900000000000002,
+    -84.35,
+    191.0
+   ]
+  ],
+  [
+   "Electronics tower (breadboard inside)",
+   [
+    -29.900000000000002,
+    -84.0,
+    95
+   ]
+  ],
+  [
+   "Temperature/humidity sensor (DHT22) cage",
+   [
+    12,
+    -140.7,
+    32
+   ]
+  ],
+  [
+   "USB-C power socket",
+   [
+    -14,
+    -129.7,
+    30
+   ]
+  ],
+  [
+   "Pump lead and supply cable slot",
+   [
+    -29.900000000000002,
+    -103.69999999999999,
+    17
+   ]
+  ],
+  [
+   "Soil-probe cable notch",
+   [
+    29.900000000000002,
+    -103.69999999999999,
+    156.6
+   ]
+  ],
+  [
+   "Hose clip (outlet points down)",
+   [
+    -55,
+    0,
+    123.6
+   ]
+  ],
+  [
+   "Removable liner with drain holes",
+   [
+    40,
+    45,
+    110.6
+   ]
+  ],
+  [
+   "Pot body with water reservoir",
+   [
+    0,
+    60,
+    50
+   ]
+  ]
+ ]
+}

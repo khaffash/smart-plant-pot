@@ -1,0 +1,6 @@
+*.stl binary linguist-generated
+*.step -diff linguist-generated
+docs/models/** linguist-generated
+docs/vendor/** linguist-vendored
+*.png binary
+*.gif binary
