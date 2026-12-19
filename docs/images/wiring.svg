@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1210" viewBox="0 0 1600 1210">
+<style>
+text{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;fill:#e9eef2}
+.h{font-size:34px;font-weight:700}.hs{font-size:17px;fill:#9fb0bf}
+.t{font-size:20px;font-weight:700}.s{font-size:14.5px;fill:#9fb0bf}.p{font-size:15px;font-weight:600;fill:#dbe3ea}
+.r{font-size:14px;font-weight:700;fill:#f783ac}.l{font-size:14.5px;fill:#c7d2db}.n{font-size:13.5px;fill:#9fb0bf}
+</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1117"/><stop offset="1" stop-color="#18242e"/></linearGradient></defs>
+<rect width="1600" height="1210" fill="url(#bg)"/>
+<text x="60" y="66" class="h">Wiring</text>
+<text x="60" y="96" class="hs">Logical layout, not the physical pin order. All grounds are common; the 6 V pump supply goes only to the driver.</text>
+<rect x="60" y="130" width="340" height="950" rx="14" fill="#1c2731" stroke="#3a4a58" stroke-width="2"/>
+<text x="78" y="160" class="t">ESP32 dev board</text>
+<text x="78" y="182" class="s">NodeMCU-32S, 38-pin</text>
+<text x="78" y="214" class="n">Bluetooth LE name:</text><text x="78" y="234" class="l">SmartPot-ESP32</text>
+<rect x="96" y="930" width="120" height="44" rx="10" fill="#0e151b" stroke="#ffd43b" stroke-width="2"/><text x="156" y="958" class="p" text-anchor="middle">BOOT</text>
+<text x="96" y="1000" class="n">GPIO0: press to water,</text><text x="96" y="1020" class="n">press again to stop (10 s max)</text>
+<rect x="250" y="1052" width="70" height="28" rx="5" fill="#0e151b" stroke="#8b9aab" stroke-width="2"/><text x="285" y="1071" class="n" text-anchor="middle">µUSB</text>
+<rect x="60" y="1112" width="560" height="70" rx="14" fill="#18222b" stroke="#3a4a58" stroke-width="2"/>
+<text x="78" y="1142" class="t">USB-C panel socket, 5 V in</text>
+<text x="78" y="1166" class="n">to the ESP32 through a cut micro-USB cable (unplug it to flash firmware)</text>
+<polyline points="285,1080 285,1112" fill="none" stroke="#ffa94d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="400,160 520,160" fill="none" stroke="#ff6b6b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="520" cy="160" r="6" fill="#ff6b6b" stroke="#0e151b" stroke-width="2"/>
+<circle cx="400" cy="160" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="386" y="165" class="p" text-anchor="end">3V3</text>
+<polyline points="520,160 520,955" fill="none" stroke="#ff6b6b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="400,196 556,196" fill="none" stroke="#ffa94d" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="556" cy="196" r="6" fill="#ffa94d" stroke="#0e151b" stroke-width="2"/>
+<circle cx="400" cy="196" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="386" y="201" class="p" text-anchor="end">5V</text>
+<polyline points="556,196 556,760" fill="none" stroke="#ffa94d" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="400,232 592,232" fill="none" stroke="#8b9aab" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="592" cy="232" r="6" fill="#8b9aab" stroke="#0e151b" stroke-width="2"/>
+<circle cx="400" cy="232" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="386" y="237" class="p" text-anchor="end">GND</text>
+<polyline points="592,232 592,1045" fill="none" stroke="#8b9aab" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="520" y="125" class="n" text-anchor="middle">3V3</text>
+<text x="556" y="125" class="n" text-anchor="middle">5V</text>
+<text x="592" y="125" class="n" text-anchor="middle">GND</text>
+<rect x="780" y="260" width="330" height="170" rx="14" fill="#1c2731" stroke="#3a4a58" stroke-width="2"/>
+<text x="798" y="290" class="t">DHT22</text>
+<text x="798" y="312" class="s">temperature and humidity</text>
+<polyline points="520,340 780,340" fill="none" stroke="#ff6b6b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="520" cy="340" r="6" fill="#ff6b6b" stroke="#0e151b" stroke-width="2"/>
+<circle cx="780" cy="340" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="345" class="p" text-anchor="start">VCC</text>
+<polyline points="400,370 780,370" fill="none" stroke="#69db7c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="400" cy="370" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="386" y="375" class="p" text-anchor="end">GPIO4</text>
+<circle cx="780" cy="370" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="375" class="p" text-anchor="start">DATA</text>
+<polyline points="592,400 780,400" fill="none" stroke="#8b9aab" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="592" cy="400" r="6" fill="#8b9aab" stroke="#0e151b" stroke-width="2"/>
+<circle cx="780" cy="400" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="405" class="p" text-anchor="start">GND</text>
+<rect x="780" y="455" width="330" height="200" rx="14" fill="#1c2731" stroke="#3a4a58" stroke-width="2"/>
+<text x="798" y="485" class="t">VEML7700</text>
+<text x="798" y="507" class="s">ambient light, I²C address 0x10</text>
+<polyline points="520,535 780,535" fill="none" stroke="#ff6b6b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="520" cy="535" r="6" fill="#ff6b6b" stroke="#0e151b" stroke-width="2"/>
+<circle cx="780" cy="535" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="540" class="p" text-anchor="start">VIN</text>
+<polyline points="592,565 780,565" fill="none" stroke="#8b9aab" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="592" cy="565" r="6" fill="#8b9aab" stroke="#0e151b" stroke-width="2"/>
+<circle cx="780" cy="565" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="570" class="p" text-anchor="start">GND</text>
+<polyline points="400,595 780,595" fill="none" stroke="#4dabf7" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="400" cy="595" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="386" y="600" class="p" text-anchor="end">GPIO22 SCL</text>
+<circle cx="780" cy="595" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="600" class="p" text-anchor="start">SCL</text>
+<polyline points="400,625 780,625" fill="none" stroke="#b197fc" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="400" cy="625" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="386" y="630" class="p" text-anchor="end">GPIO21 SDA</text>
+<circle cx="780" cy="625" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="630" class="p" text-anchor="start">SDA</text>
+<rect x="780" y="680" width="330" height="170" rx="14" fill="#1c2731" stroke="#3a4a58" stroke-width="2"/>
+<text x="798" y="710" class="t">Soil moisture board</text>
+<text x="798" y="732" class="s">LM393 comparator board</text>
+<polyline points="556,760 780,760" fill="none" stroke="#ffa94d" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="556" cy="760" r="6" fill="#ffa94d" stroke="#0e151b" stroke-width="2"/>
+<circle cx="780" cy="760" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="765" class="p" text-anchor="start">VCC</text>
+<polyline points="592,790 780,790" fill="none" stroke="#8b9aab" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="592" cy="790" r="6" fill="#8b9aab" stroke="#0e151b" stroke-width="2"/>
+<circle cx="780" cy="790" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="795" class="p" text-anchor="start">GND</text>
+<circle cx="780" cy="820" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="825" class="p" text-anchor="start">AO</text>
+<circle cx="1110" cy="780" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="1096" y="785" class="p" text-anchor="end">P1</text>
+<circle cx="1110" cy="810" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="1096" y="815" class="p" text-anchor="end">P2</text>
+<polyline points="690,820 710.5,820" fill="none" stroke="#f783ac" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="751.5,820 772,820" fill="none" stroke="#f783ac" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="710.5" y="811" width="41.0" height="18" rx="3" fill="#0e151b" stroke="#f783ac" stroke-width="2.6"/>
+<text x="731.0" y="804" class="r" text-anchor="middle">R1 10 kΩ</text>
+<polyline points="400,820 690,820" fill="none" stroke="#f783ac" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="650" cy="820" r="6" fill="#f783ac" stroke="#0e151b" stroke-width="2"/>
+<circle cx="400" cy="820" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="386" y="825" class="p" text-anchor="end">GPIO34 ADC</text>
+<polyline points="650,820 650,838.0" fill="none" stroke="#f783ac" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="650,874.0 650,892" fill="none" stroke="#f783ac" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="641" y="838.0" width="18" height="36.0" rx="3" fill="#0e151b" stroke="#f783ac" stroke-width="2.6"/>
+<text x="666" y="861.0" class="r">R2 10 kΩ</text>
+<polyline points="650,892 592,892" fill="none" stroke="#8b9aab" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="592" cy="892" r="6" fill="#8b9aab" stroke="#0e151b" stroke-width="2"/>
+<rect x="1250" y="752" width="220" height="86" rx="14" fill="#1c2731" stroke="#3a4a58" stroke-width="2"/>
+<text x="1290" y="784" class="t">Soil probe</text><text x="1290" y="808" class="s">resistive fork</text>
+<polyline points="1110,780 1250,780" fill="none" stroke="#c7a27c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1250" cy="780" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="1264" y="785" class="p" text-anchor="start"></text>
+<polyline points="1110,810 1250,810" fill="none" stroke="#c7a27c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1250" cy="810" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="1264" y="815" class="p" text-anchor="start"></text>
+<rect x="780" y="875" width="330" height="200" rx="14" fill="#1c2731" stroke="#3a4a58" stroke-width="2"/>
+<text x="798" y="905" class="t">DRV8833 driver</text>
+<text x="798" y="927" class="s">channel A drives the pump</text>
+<polyline points="520,955 780,955" fill="none" stroke="#ff6b6b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="520" cy="955" r="6" fill="#ff6b6b" stroke="#0e151b" stroke-width="2"/>
+<circle cx="780" cy="955" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="960" class="p" text-anchor="start">nSLEEP*</text>
+<polyline points="400,985 780,985" fill="none" stroke="#ffd43b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="400" cy="985" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="386" y="990" class="p" text-anchor="end">GPIO26</text>
+<circle cx="780" cy="985" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="990" class="p" text-anchor="start">AIN1</text>
+<polyline points="592,1015 780,1015" fill="none" stroke="#8b9aab" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="592" cy="1015" r="6" fill="#8b9aab" stroke="#0e151b" stroke-width="2"/>
+<circle cx="780" cy="1015" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="1020" class="p" text-anchor="start">AIN2</text>
+<polyline points="592,1045 780,1045" fill="none" stroke="#8b9aab" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="592" cy="1045" r="6" fill="#8b9aab" stroke="#0e151b" stroke-width="2"/>
+<circle cx="780" cy="1045" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="794" y="1050" class="p" text-anchor="start">GND</text>
+<circle cx="1110" cy="955" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="1096" y="960" class="p" text-anchor="end">VM</text>
+<circle cx="1110" cy="985" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="1096" y="990" class="p" text-anchor="end">GND</text>
+<circle cx="1110" cy="1015" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="1096" y="1020" class="p" text-anchor="end">AOUT1</text>
+<circle cx="1110" cy="1045" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="1096" y="1050" class="p" text-anchor="end">AOUT2</text>
+<rect x="1250" y="912" width="220" height="90" rx="14" fill="#1c2731" stroke="#3a4a58" stroke-width="2"/>
+<text x="1290" y="944" class="t">6 V supply</text><text x="1290" y="968" class="s">e.g. 4 × AA pack</text>
+<polyline points="1110,955 1250,955" fill="none" stroke="#ff8787" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1110,985 1250,985" fill="none" stroke="#8b9aab" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1250" cy="955" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="1264" y="960" class="p" text-anchor="start"></text>
+<circle cx="1250" cy="985" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="1264" y="990" class="p" text-anchor="start"></text>
+<text x="1262" y="960" class="p">+</text><text x="1263" y="990" class="p">−</text>
+<rect x="1250" y="1040" width="220" height="90" rx="14" fill="#1c2731" stroke="#3a4a58" stroke-width="2"/>
+<text x="1290" y="1072" class="t">Pump</text><text x="1290" y="1096" class="s">3–6 V DC, in the tank</text>
+<polyline points="1110,1015 1225,1015 1225,1068 1250,1068" fill="none" stroke="#ff922b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1110,1045 1200,1045 1200,1100 1250,1100" fill="none" stroke="#ff922b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1250" cy="1068" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="1264" y="1073" class="p" text-anchor="start"></text>
+<circle cx="1250" cy="1100" r="4.5" fill="#0e151b" stroke="#dbe3ea" stroke-width="2"/>
+<text x="1264" y="1105" class="p" text-anchor="start"></text>
+<text x="1262" y="1073" class="p">+</text><text x="1263" y="1105" class="p">−</text>
+<text x="780" y="1110" class="n">* nSLEEP to 3V3 only if your module has no pull-up on it.</text>
+<rect x="1160" y="124" width="390" height="327" rx="14" fill="#121b23" stroke="#2c3a46"/>
+<text x="1180" y="152" class="t">Wire colours</text>
+<polyline points="1180,182 1224,182" fill="none" stroke="#ff6b6b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1240" y="187" class="l">3.3 V</text>
+<polyline points="1180,209 1224,209" fill="none" stroke="#ffa94d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1240" y="214" class="l">5 V (from the ESP32 5V pin)</text>
+<polyline points="1180,236 1224,236" fill="none" stroke="#8b9aab" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1240" y="241" class="l">Ground</text>
+<polyline points="1180,263 1224,263" fill="none" stroke="#69db7c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1240" y="268" class="l">DHT22 data</text>
+<polyline points="1180,290 1224,290" fill="none" stroke="#4dabf7" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1240" y="295" class="l">I²C clock</text>
+<polyline points="1180,317 1224,317" fill="none" stroke="#b197fc" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1240" y="322" class="l">I²C data</text>
+<polyline points="1180,344 1224,344" fill="none" stroke="#f783ac" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1240" y="349" class="l">Soil signal (0–2.5 V)</text>
+<polyline points="1180,371 1224,371" fill="none" stroke="#ffd43b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1240" y="376" class="l">Pump on/off</text>
+<polyline points="1180,398 1224,398" fill="none" stroke="#ff8787" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1240" y="403" class="l">6 V pump supply</text>
+<polyline points="1180,425 1224,425" fill="none" stroke="#ff922b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1240" y="430" class="l">Pump motor</text>
+</svg>

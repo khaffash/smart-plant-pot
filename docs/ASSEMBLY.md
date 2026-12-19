@@ -11,6 +11,8 @@ No screws or glue are needed. Facing the plant, the water-tank side (hose clip a
 
 ## 2. Electronics
 
+Wire and test the circuit on the bench first, following the [wiring guide](WIRING.md).
+
 1. Slide the breadboard down into the tower between the edge ribs, with the ESP32 end at the top and the components facing the open back.
 2. Pass the pump lead and the pump's power cable through the oval slot low in the tank-side wall (18 × 9 mm).
 3. Route the soil-probe cable through the notch at the top of the other side wall. The hood has a matching notch above it.
@@ -42,5 +44,6 @@ No screws or glue are needed. Facing the plant, the water-tank side (hose clip a
 ## Maintenance
 
 - **Firmware updates:** lift the hood off. The ESP32's micro-USB port and BOOT button are at the top of the breadboard.
+- **Watering:** tap **Water** in the app or press BOOT. The pump stops after 10 seconds, or when you tap **Stop** or press BOOT again.
 - **Drained water:** it collects under the liner (about 0.2 L). Lift the liner out now and then and pour it away.
 - **Repotting:** the liner lifts out with the plant, leaving the pot and the electronics in place.
