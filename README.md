@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/hero.png" alt="Smart Plant Pot: the ESP32 circuit with its sensors, pump and hose, next to the 3D-printed pot it waters" width="100%">
+  <img src="docs/images/hero.jpg" alt="Smart Plant Pot, Istanbul Okan University. Photos of the project: a potted plant wired to the ESP32 circuit, the board up close, the circuit with its pump, the phone app, the 3D print layout and a succulent in a red pot" width="100%">
 </p>
 
 <p align="center">
